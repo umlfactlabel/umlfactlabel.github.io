@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Fact label of UML class diagrams">
+    <title>UML Fact Label</title>
+
+    <link rel="icon" href="static/img/favicon.ico" type="image/x-icon">
+
+    <!-- Styles -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="static/css/style.css" rel="stylesheet">
+
+    <!-- Scripts -->
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/d3@7" defer></script>
+    <script src="https://kit.fontawesome.com/d0a6ca53ae.js" crossorigin="anonymous" defer></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/pdfkit@0.18.0/js/pdfkit.standalone.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/svg-to-pdfkit@0.1.8/source.min.js" defer></script>
+
+    <script src="static/js/FileSaver.js" defer></script>
+
+    <!-- Fact Label scripts -->
+    <script type="application/json" id="config">{"browser": {"pyodide": "314.0.8", "pyodide_packages": [], "service": "umlfactlabel", "wheels": ["wheels/pyodide_http-0.2.2-py3-none-any.whl", "wheels/factlabel-1.0.0-py3-none-any.whl", "wheels/umlfactlabel-0.1.0-py3-none-any.whl"]}, "rules_before": ["Relationships", "Finitely satisfiable"], "time_limit": 30, "title": "UML Fact Label", "version": "0.1.0"}</script>
+    <script type="module" src="static/js/main.js"></script>
+</head>
+
+<body>
+
+    <nav class="navbar navbar-expand-lg py-4">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <img src="static/img/favicon.ico" width="24" height="24" class="navbar-logo d-inline-block align-center me-2">
+                UML Fact Label
+            </a>
+        </div>
+    </nav>
+
+    <main class="container mb-5">
+        <div class="row g-4">
+            
+            <div class="col-lg-5">
+                <div class="glass-card">
+                    <ul class="nav nav-tabs" id="mainTabs" role="tablist">
+                        <li class="nav-item">
+                            <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#uploadModel">Upload UML</button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#uploadCharacterization">Upload Characterization</button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#about">About</button>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content">
+                        <!-- Upload model Tab -->
+                        <div class="tab-pane fade show active" id="uploadModel" role="tabpanel">
+                            <form id="modelForm">
+    <div class="mb-3">
+        <label class="form-label fw-semibold">Model Name</label>
+        <input type="text" class="form-control" id="inputName" name="inputName">
+    </div>
+    <div class="mb-3">
+        <label class="form-label fw-semibold">Description</label>
+        <textarea class="form-control" id="inputDescription" name="inputDescription" rows="2"></textarea>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8 mb-3">
+            <label class="form-label fw-semibold">Author(s)</label>
+            <input type="text" class="form-control" id="inputAuthor" name="inputAuthor">
+        </div>
+        <div class="col-md-4 mb-3">
+            <label class="form-label fw-semibold">Year</label>
+            <input type="number" class="form-control" id="inputYear" name="inputYear" min="1990" step="1">
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label fw-semibold">Reference (DOI/Handle)</label>
+        <input type="text" class="form-control" id="inputReference" name="inputReference">
+    </div>
+
+    <div class="row">
+        <div class="col-md-4 mb-3">
+            <label class="form-label fw-semibold">Domain</label>
+            <input type="text" class="form-control" id="inputDomain" name="inputDomain">
+        </div>
+        <div class="col-md-8 mb-3">
+            <label class="form-label fw-semibold">Keywords</label>
+            <input type="text" class="form-control" id="inputKeywords" name="inputKeywords" placeholder="Tag 1, Tag2, Tag3, ...">
+        </div>
+    </div>
+
+    <div class="mb-4">
+        <label class="form-label fw-semibold">Class diagram (.uml, .xmi, .mmd), or several in a ZIP file (.zip) <span class="text-danger">*</span></label>
+        <input type="file" class="form-control" id="inputModel" name="inputModel" accept=".uml,.xmi,.mmd,.mermaid,.zip" required>
+        <div class="invalid-feedback">A file with a class diagram is required to generate the label.</div>
+    </div>
+    
+    <div class="form-check form-switch mb-4">
+        <input class="form-check-input" type="checkbox" id="lightFactLabel" name="lightFactLabel">
+        <label class="form-check-label" for="lightFactLabel">Light fact label (only the structure, the fastest)</label>
+    </div>
+
+    <div class="dropdown mb-4" id="timeLimitMenu">
+        <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+            <i class="fa-solid fa-stopwatch me-1"></i> Time limit: <span id="timeLimitText">30 seconds</span>
+        </button>
+        <div class="dropdown-menu p-3 shadow" style="width: 320px; max-width: 90vw;">
+            <div class="form-check mb-2">
+                <input class="form-check-input" type="radio" name="timeLimit" id="timeLimitDefault" value="default" checked>
+                <label class="form-check-label" for="timeLimitDefault">30 seconds</label>
+            </div>
+            <div class="form-check mb-2 d-flex align-items-center gap-2">
+                <input class="form-check-input mt-0" type="radio" name="timeLimit" id="timeLimitMinutes" value="minutes" aria-label="A number of minutes">
+                <input type="number" class="form-control form-control-sm" style="width: 5rem;" name="timeLimitMinutes" id="inputMinutes" value="5" min="1" step="1">
+                <label class="form-check-label" for="inputMinutes">minutes</label>
+            </div>
+            <div class="form-check mb-2">
+                <input class="form-check-input" type="radio" name="timeLimit" id="timeLimitNone" value="none">
+                <label class="form-check-label" for="timeLimitNone">No limit</label>
+            </div>
+            <p class="small text-muted m-0">For the analysis of each model. What is not ready in time is left out of the label or estimated. You can always cancel. An analysis that has started in the browser cannot be cut short: the limit decides which ones are worth starting.</p>
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary w-100 py-3 shadow-sm">
+        <i class="fa-solid fa-wand-magic-sparkles me-2"></i> Generate Label
+    </button>
+</form>
+                        </div>
+
+                        <!-- Upload Characterization Tab -->
+                        <div class="tab-pane fade" id="uploadCharacterization" role="tabpanel">
+                            <form id="jsonForm">
+                                <div class="mb-4">
+                                    <label class="form-label fw-semibold" for="inputCharacterization">Characterization file (.json)</label>
+                                    <input type="file" class="form-control" id="inputCharacterization" name="inputCharacterization" accept=".json" required>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100 py-3 shadow-sm">
+                                    <i class="fa-solid fa-wand-magic-sparkles me-2"></i> Show Label
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- About Tab -->
+                        <div class="tab-pane fade" id="about" role="tabpanel">
+                            <div class="p-2">
+    <div class="card border-0 mb-4 bg-light">
+        <div class="card-body">
+            <h5 class="fw-bold"><i class="fa-solid fa-code-branch me-2"></i>Current Version</h5>
+            <p class="mb-1">Version: <span class="badge bg-primary">0.1.0</span></p>
+            <p class="small text-muted">See <a href="https://github.com/fmfactlabel/factlabel/blob/main/packages/umlfactlabel/CHANGELOG.md" target="_blank" class="text-decoration-none"><b>changelog</b></a>.</p>
+        </div>
+    </div>
+
+    <div class="card border-0 mb-4 shadow-sm">
+        <div class="card-body">
+            <h5 class="fw-bold text-primary">Class diagrams</h5>
+            <p class="card-text text-secondary">
+                It reads UML 2 models in XMI (Eclipse UML2, Papyrus and other tools) and class diagrams of
+                <a href="https://mermaid.js.org/syntax/classDiagram.html" target="_blank">Mermaid</a>.
+                Besides their structure, it checks whether they are well-formed and whether every class can have instances.
+            </p>
+        </div>
+    </div>
+
+    <div class="card border-0 bg-light">
+        <div class="card-body text-center">
+            <h6 class="fw-bold">Contact</h6>
+            <p class="small">José Miguel Horcas</p>
+            <a href="mailto:horcas@uma.es?subject=[UML Fact Label]" class="btn btn-primary btn-sm w-100">Contact Author</a>
+        </div>
+    </div>
+</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-7">
+                <div class="glass-card">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="m-0 fw-bold">Fact Label</h5>
+                        <div class="dropdown d-none" id="exportDropdown">
+                            <button class="btn btn-light btn-sm border" type="button" data-bs-toggle="dropdown">
+                                <i class="fa-solid fa-download me-2"></i>Export
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" id="saveSVG" href="#">SVG</a></li>
+                                <li><a class="dropdown-item" id="savePNG" href="#">PNG</a></li>
+                                <li><a class="dropdown-item" id="savePDF" href="#">PDF</a></li>
+                                <li><a class="dropdown-item" id="saveJSON" href="#">JSON</a></li>
+                                <li><a class="dropdown-item" id="saveTXT" href="#">TXT</a></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="bg-light p-3 rounded-3 mb-4 small d-none" id="optionsPanel">
+                        <div class="form-check form-switch d-inline-block me-3">
+                            <input class="form-check-input" type="checkbox" id="collapseSubProperties" checked>
+                            <label class="form-check-label" for="collapseSubProperties">Collapse sub-properties</label>
+                        </div>
+                        <div class="form-check form-switch d-inline-block me-3">
+                            <input class="form-check-input" type="checkbox" id="collapseZeroValues">
+                            <label class="form-check-label" for="collapseZeroValues">Collapse zero values</label>
+                        </div>
+                        <div class="form-check form-switch d-inline-block me-3">
+                            <input class="form-check-input" type="checkbox" id="checkZebraStriping">
+                            <label class="form-check-label" for="checkZebraStriping">Zebra striping</label>
+                        </div>
+                        <div class="form-check form-switch d-inline-block me-3">
+                            <input class="form-check-input" type="checkbox" id="checkRatioBar">
+                            <label class="form-check-label" for="checkRatioBar">Show ratio bars</label>
+                        </div>
+                        <div class="form-check form-switch d-inline-block me-3">
+                            <input class="form-check-input" type="checkbox" id="checkShowPercentages">
+                            <label class="form-check-label" for="checkShowPercentages">Show percentages</label>
+                        </div>
+                        <div class="dropdown d-inline-block me-3">
+                            <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" id="btnFilterMetrics">
+                                <i class="fa-solid fa-list-check me-1"></i> Select Metrics
+                            </button>
+                            <div class="dropdown-menu p-3 shadow" style="min-width: 300px; width: fit-content; max-height: 400px; overflow-y: auto;">
+                                <h6 class="dropdown-header ps-0">Visible Metrics</h6>
+                                <div id="metricsSelectorContainer">
+                                    </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="label-container" id="progress-anchor">
+                        <svg class="chart" id="factLabelChart" style="width:100%; height:auto;"></svg>
+                    </div>
+                    <div class="alert alert-warning small mt-3 mb-0 d-none" id="outOfTime">
+                        The time limit was reached, so some metrics are missing or estimated. Increase it in the form to obtain them.
+                    </div>
+                    <details class="small mt-3 text-break d-none" id="unreadModels">
+                        <summary></summary>
+                        <ul class="mt-2"></ul>
+                    </details>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+        <footer class="container footer text-center">
+        <hr>
+        <p>&copy; <span id="current-year"></span> • UML Fact Label</p>
+    </footer>
+    <!-- End of Footer -->
+     
+
+    <!-- Modal -->
+    <div class="modal fade" id="metricModal" tabindex="-1" aria-labelledby="metricModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 style="color:#2e59d9" id="metricModalLabel">Metric Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-break">
+                    <!-- Modal content will be injected here -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" id="copyButton">Copy</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>
