@@ -26,7 +26,7 @@
     <script src="static/js/FileSaver.js" defer></script>
 
     <!-- Fact Label scripts -->
-    <script type="application/json" id="config">{"browser": {"pyodide": "314.0.8", "pyodide_packages": [], "service": "umlfactlabel", "wheels": ["wheels/pyodide_http-0.2.2-py3-none-any.whl", "wheels/factlabel-1.0.0-py3-none-any.whl", "wheels/umlfactlabel-0.1.0-py3-none-any.whl"]}, "rules_before": ["Relationships", "Finitely satisfiable"], "time_limit": 30, "title": "UML Fact Label", "version": "0.1.0"}</script>
+    <script type="application/json" id="config">{"browser": {"pyodide": "314.0.8", "pyodide_packages": [], "service": "umlfactlabel", "wheels": ["wheels/pyodide_http-0.2.2-py3-none-any.whl", "wheels/factlabel-1.0.0-py3-none-any.whl", "wheels/umlfactlabel-0.2.0-py3-none-any.whl"]}, "rules_before": ["Relationships", "Finitely satisfiable"], "time_limit": 30, "title": "UML Fact Label", "version": "0.2.0"}</script>
     <script type="module" src="static/js/main.js"></script>
 </head>
 
@@ -99,8 +99,8 @@
     </div>
 
     <div class="mb-4">
-        <label class="form-label fw-semibold">Class diagram (.uml, .xmi, .mmd), or several in a ZIP file (.zip) <span class="text-danger">*</span></label>
-        <input type="file" class="form-control" id="inputModel" name="inputModel" accept=".uml,.xmi,.mmd,.mermaid,.zip" required>
+        <label class="form-label fw-semibold">Class diagram (.uml, .xmi, .puml, .pu, .mmd), or several in a ZIP file (.zip) <span class="text-danger">*</span></label>
+        <input type="file" class="form-control" id="inputModel" name="inputModel" accept=".uml,.xmi,.puml,.pu,.plantuml,.mmd,.mermaid,.zip" required>
         <div class="invalid-feedback">A file with a class diagram is required to generate the label.</div>
     </div>
     
@@ -156,7 +156,7 @@
     <div class="card border-0 mb-4 bg-light">
         <div class="card-body">
             <h5 class="fw-bold"><i class="fa-solid fa-code-branch me-2"></i>Current Version</h5>
-            <p class="mb-1">Version: <span class="badge bg-primary">0.1.0</span></p>
+            <p class="mb-1">Version: <span class="badge bg-primary">0.2.0</span></p>
             <p class="small text-muted">See <a href="https://github.com/factlabels/factlabel/blob/main/packages/umlfactlabel/CHANGELOG.md" target="_blank" class="text-decoration-none"><b>changelog</b></a>.</p>
         </div>
     </div>
@@ -166,6 +166,7 @@
             <h5 class="fw-bold text-primary">Class diagrams</h5>
             <p class="card-text text-secondary">
                 It reads UML 2 models in XMI (Eclipse UML2, Papyrus and other tools) and class diagrams of
+                <a href="https://plantuml.com/class-diagram" target="_blank">PlantUML</a> and
                 <a href="https://mermaid.js.org/syntax/classDiagram.html" target="_blank">Mermaid</a>.
                 Besides their structure, it checks whether they are well-formed and whether every class can have instances.
             </p>
