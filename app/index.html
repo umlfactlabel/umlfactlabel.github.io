@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Fact label of UML class diagrams">
+    <meta name="description" content="Fact label of UML diagrams">
     <title>UML Fact Label</title>
 
     <link rel="icon" href="static/img/favicon.ico" type="image/x-icon">
@@ -26,7 +26,7 @@
     <script src="static/js/FileSaver.js" defer></script>
 
     <!-- Fact Label scripts -->
-    <script type="application/json" id="config">{"browser": {"pyodide": "314.0.8", "pyodide_packages": [], "service": "umlfactlabel", "wheels": ["wheels/pyodide_http-0.2.2-py3-none-any.whl", "wheels/factlabel-1.0.0-py3-none-any.whl", "wheels/umlfactlabel-0.2.0-py3-none-any.whl"]}, "rules_before": ["Relationships", "Finitely satisfiable"], "time_limit": 30, "title": "UML Fact Label", "version": "0.2.0"}</script>
+    <script type="application/json" id="config">{"browser": {"pyodide": "314.0.8", "pyodide_packages": [], "service": "umlfactlabel", "wheels": ["wheels/pyodide_http-0.2.2-py3-none-any.whl", "wheels/factlabel-1.2.0-py3-none-any.whl", "wheels/umlfactlabel-0.3.0-py3-none-any.whl"]}, "rules_before": ["Relationships", "Flows", "Transitions", "Messages", "Finitely satisfiable"], "time_limit": 30, "title": "UML Fact Label", "version": "0.3.0"}</script>
     <script type="module" src="static/js/main.js"></script>
 </head>
 
@@ -99,19 +99,19 @@
     </div>
 
     <div class="mb-4">
-        <label class="form-label fw-semibold">Class diagram (.uml, .xmi, .puml, .pu, .mmd), or several in a ZIP file (.zip) <span class="text-danger">*</span></label>
-        <input type="file" class="form-control" id="inputModel" name="inputModel" accept=".uml,.xmi,.puml,.pu,.plantuml,.mmd,.mermaid,.zip" required>
-        <div class="invalid-feedback">A file with a class diagram is required to generate the label.</div>
+        <label class="form-label fw-semibold">UML diagram (.uml, .xmi, .mdzip, .mdxml, .puml, .mmd, .yuml), or several in a ZIP file (.zip) <span class="text-danger">*</span></label>
+        <input type="file" class="form-control" id="inputModel" name="inputModel" accept=".uml,.xmi,.xmi.tgz,.xmi.tar.bz2,.mdzip,.mdxml,.puml,.pu,.plantuml,.mmd,.mermaid,.yuml,.zip" required>
+        <div class="invalid-feedback">A file with a UML diagram is required to generate the label.</div>
     </div>
     
     <div class="form-check form-switch mb-4">
         <input class="form-check-input" type="checkbox" id="lightFactLabel" name="lightFactLabel">
-        <label class="form-check-label" for="lightFactLabel">Light fact label (only the structure, the fastest)</label>
+        <label class="form-check-label" for="lightFactLabel">Light fact label (only the structure)</label>
     </div>
 
     <div class="dropdown mb-4" id="timeLimitMenu">
         <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
-            <i class="fa-solid fa-stopwatch me-1"></i> Time limit: <span id="timeLimitText">30 seconds</span>
+            <i class="fa-solid fa-stopwatch me-1"></i> Maximum time: <span id="timeLimitText">30 seconds</span>
         </button>
         <div class="dropdown-menu p-3 shadow" style="width: 320px; max-width: 90vw;">
             <div class="form-check mb-2">
@@ -127,7 +127,7 @@
                 <input class="form-check-input" type="radio" name="timeLimit" id="timeLimitNone" value="none">
                 <label class="form-check-label" for="timeLimitNone">No limit</label>
             </div>
-            <p class="small text-muted m-0">For the analysis of each model. What is not ready in time is left out of the label or estimated. You can always cancel. An analysis that has started in the browser cannot be cut short: the limit decides which ones are worth starting.</p>
+            <p class="small text-muted m-0">The most that the analysis of each model may take; most take much less. The metrics that do not fit in it are left out of the label or estimated. In the browser, a calculation cannot be cut short once it has started, so those expected to take longer are not even started, and the label is ready before. You can always cancel.</p>
         </div>
     </div>
 
@@ -156,28 +156,51 @@
     <div class="card border-0 mb-4 bg-light">
         <div class="card-body">
             <h5 class="fw-bold"><i class="fa-solid fa-code-branch me-2"></i>Current Version</h5>
-            <p class="mb-1">Version: <span class="badge bg-primary">0.2.0</span></p>
+            <p class="mb-1">Version: <span class="badge bg-primary">0.3.0</span></p>
             <p class="small text-muted">See <a href="https://github.com/factlabels/factlabel/blob/main/packages/umlfactlabel/CHANGELOG.md" target="_blank" class="text-decoration-none"><b>changelog</b></a>.</p>
         </div>
     </div>
 
     <div class="card border-0 mb-4 shadow-sm">
         <div class="card-body">
-            <h5 class="fw-bold text-primary">Class diagrams</h5>
+            <h5 class="fw-bold text-primary">UML diagrams</h5>
             <p class="card-text text-secondary">
-                It reads UML 2 models in XMI (Eclipse UML2, Papyrus and other tools) and class diagrams of
-                <a href="https://plantuml.com/class-diagram" target="_blank">PlantUML</a> and
-                <a href="https://mermaid.js.org/syntax/classDiagram.html" target="_blank">Mermaid</a>.
-                Besides their structure, it checks whether they are well-formed and whether every class can have instances.
+                It supports the 14 types of UML 2.5 diagrams, each one with its own metrics:
+            </p>
+            <ul class="text-secondary">
+                <li><b>Structural:</b> class, component, object, deployment, package, composite structure and profile.</li>
+                <li><b>Behavioral:</b> use case, activity and state machine.</li>
+                <li><b>Interaction:</b> sequence, communication, interaction overview and timing.</li>
+            </ul>
+            <p class="card-text text-secondary">
+                It reads UML 2 models in XMI (Eclipse UML2, Papyrus and other tools), models of MagicDraw and of
+                <a href="https://uml.sourceforge.io/" target="_blank">Umbrello</a>, diagrams of
+                <a href="https://plantuml.com/" target="_blank">PlantUML</a> and <a href="https://yuml.me/" target="_blank">yUML</a>, and the class, sequence and state diagrams of
+                <a href="https://mermaid.js.org/" target="_blank">Mermaid</a>.
+                Besides their structure, it checks whether they follow the rules of UML and looks for possible problems, such as unreachable states or classes that can never have instances.
+                <a href="https://github.com/factlabels/factlabel/blob/main/packages/umlfactlabel/README.md" target="_blank">How the type of a diagram is known</a>.
             </p>
         </div>
     </div>
 
-    <div class="card border-0 bg-light">
-        <div class="card-body text-center">
-            <h6 class="fw-bold">Contact</h6>
-            <p class="small">José Miguel Horcas</p>
-            <a href="mailto:horcas@uma.es?subject=[UML Fact Label]" class="btn btn-primary btn-sm w-100">Contact Author</a>
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card h-100 border-0 bg-light">
+                <div class="card-body text-center">
+                    <h6 class="fw-bold">Contact</h6>
+                    <p class="small">José Miguel Horcas</p>
+                    <a href="mailto:horcas@uma.es?subject=[UML Fact Label]" class="btn btn-primary btn-sm w-100">Contact Author</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card h-100 border-0 bg-light">
+                <div class="card-body text-center">
+                    <h6 class="fw-bold">Resources</h6>
+                    <p class="small">Official Website</p>
+                    <a href="https://umlfactlabel.github.io/" target="_blank" class="btn btn-dark btn-sm w-100">Visit Project</a>
+                </div>
+            </div>
         </div>
     </div>
 </div>
@@ -241,7 +264,7 @@
                         <svg class="chart" id="factLabelChart" style="width:100%; height:auto;"></svg>
                     </div>
                     <div class="alert alert-warning small mt-3 mb-0 d-none" id="outOfTime">
-                        The time limit was reached, so some metrics are missing or estimated. Increase it in the form to obtain them.
+                        Some metrics are missing or estimated, because their calculation does not fit in the maximum time. What is expected to exceed it is not even started: that is why the label may be ready long before. You can increase it in the form, but the calculation may take very long in large models.
                     </div>
                     <details class="small mt-3 text-break d-none" id="unreadModels">
                         <summary></summary>
